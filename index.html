@@ -418,6 +418,74 @@
     const mesesNomes = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const diasSemanaNomes = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
+    // ==========================================
+    // FUNÇÕES DA AGENDA (ESCOPO GLOBAL WINDOW)
+    // ==========================================
+    window.prepararEdicaoSaida = function(id) {
+        // Localiza convertendo ambos para String para aceitar UUID perfeitamente
+        const item = saidas.find(s => String(s.id) === String(id));
+        if (!item) {
+            console.error("Agendamento não encontrado para o ID:", id);
+            return;
+        }
+
+        abrirModalNovaSaida(); 
+
+        document.getElementById('modalSaidaTitulo').innerText = "Editar Renovação/Saída";
+        document.getElementById('editSaidaId').value = String(item.id);
+        document.getElementById('saidaNomeSelect').value = item.nome || "";
+        document.getElementById('saidaLinks').value = item.links || "";
+        document.getElementById('saidaData').value = item.data || "";
+    };
+
+    window.salvarSaida = async function() {
+        const id = document.getElementById('editSaidaId').value;
+        const nome = document.getElementById('saidaNomeSelect').value;
+        const links = document.getElementById('saidaLinks').value;
+        const data = document.getElementById('saidaData').value;
+        
+        if(!nome || nome === "Nenhum acolhido cadastrado" || !data) {
+            return alert("Por favor, preencha todos os dados!");
+        }
+        
+        // Mantém estritamente as colunas minúsculas do seu banco de dados
+        const dados = { nome, links, data };
+
+        if (id && id.trim() !== "") {
+            // Atualização de Registro Existente
+            const { error } = await supabaseClient.from('Calendário').update(dados).eq('id', id);
+            if (!error) { 
+                fechar('modalNovaSaida'); 
+                await carregar();
+            } else { 
+                alert("Erro ao editar agendamento: " + error.message);
+            }
+        } else {
+            // Inserção de Novo Registro
+            const { error } = await supabaseClient.from('Calendário').insert([dados]);
+            if (!error) { 
+                fechar('modalNovaSaida');
+                await carregar();
+            } else { 
+                alert("Erro ao agendar: " + error.message);
+            }
+        }
+    };
+
+    window.excluirSaida = async function(id, nome) {
+        if (confirm(`Tem certeza de que deseja remover o agendamento de "${nome}"?`)) {
+            const { error } = await supabaseClient.from('Calendário').delete().eq('id', id);
+            if (!error) { 
+                await carregar();
+            } else { 
+                alert("Erro ao excluir agendamento: " + error.message);
+            }
+        }
+    };
+
+    // ==========================================
+    // FUNÇÕES AUXILIARES E DE CARREGAMENTO (CORRIGIDO)
+    // ==========================================
     function extrairIdDrive(input) {
         if (!input) return "";
         const match = input.match(/folders\/([a-zA-Z0-9-_]+)/);
@@ -425,18 +493,39 @@
     }
 
     async function carregar() {
-        const respPacientes = await supabaseClient.from('pacientes').select('*');
-        if (respPacientes.data) { registros = respPacientes.data; renderizar(); }
+        try {
+            // 1. Carrega Pacientes
+            const respPacientes = await supabaseClient.from('pacientes').select('*');
+            if (respPacientes.data) { 
+                registros = respPacientes.data; 
+                renderizar(); 
+            }
 
-        const respSaidas = await supabaseClient.from('Calendário').select('*');
-        if (respSaidas.data) { saidas = respSaidas.data; }
-        
-        if(document.getElementById('modalCalendario').style.display === 'flex') { 
-            gerarCalendario();
-            renderizarPacientesDoDia(); 
-        }
-        if(document.getElementById('modalReceitas').style.display === 'flex') { 
-            gerarListaAcolhidosReceitas();
+            // 2. Carrega Calendário mapeando e blindando contra variações de maiúsculas/minúsculas
+            const respSaidas = await supabaseClient.from('Calendário').select('*');
+            if (respSaidas.data) { 
+                saidas = respSaidas.data.map(item => {
+                    return {
+                        id: item.id || item.Id || item.ID,
+                        nome: item.nome || item.Nome || "",
+                        links: item.links || item.Links || "",
+                        data: item.data || item.Data || ""
+                    };
+                });
+            } else if (respSaidas.error) {
+                console.error("Erro ao buscar calendário:", respSaidas.error.message);
+            }
+            
+            // Força a atualização imediata das telas abertas com os novos dados normalizados
+            if(document.getElementById('modalCalendario').style.display === 'flex') { 
+                gerarCalendario();
+                renderizarPacientesDoDia(); 
+            }
+            if(document.getElementById('modalReceitas').style.display === 'flex') { 
+                gerarListaAcolhidosReceitas();
+            }
+        } catch (err) {
+            console.error("Erro crítico na comunicação com o Supabase:", err);
         }
     }
 
@@ -517,16 +606,34 @@
                 return dataString;
             }
 
+            function tratarHorario(horaRaw) {
+                if (!horaRaw) return "07h"; 
+                let h = String(horaRaw).trim().toLowerCase();
+                if (/^\d+$/.test(h)) {
+                    h = h.padStart(2, '0') + "h";
+                }
+                if (h.includes(':')) {
+                    h = h.split(':')[0].padStart(2, '0') + "h";
+                }
+                if (/^\d+h$/.test(h)) {
+                    h = h.padStart(3, '0');
+                }
+                const horariosValidos = ["07h", "15h", "19h", "23h"];
+                return horariosValidos.includes(h) ? h : "07h";
+            }
+
             const arrayParaSalvar = planilhaJson.map(linha => {
                 const linkTratado = linha.links ? extrairIdDrive(String(linha.links)) : "";
-                const dataTratada = formatarDataParaSupabase(linha.data_acolhimento);
+                const dataTratada = formatarDataParaSupabase(linha["data de acolhimento"]);
+                const horaTratada = tratarHorario(linha.hora);
+                
                 return {
-                    nome: linha.nome ? String(linha.nome).trim() : "Sem Nome",
+                    nome: linha.nomes ? String(linha.nomes).trim() : "Sem Nome",
                     cpf: linha.cpf ? String(linha.cpf).trim() : "",
                     medicamento: linha.medicamento ? String(linha.medicamento).trim() : "",
                     data_acolhimento: dataTratada,
                     links: linkTratado,
-                    hora: "07h" 
+                    hora: horaTratada 
                 };
             });
 
@@ -544,16 +651,7 @@
         reader.readAsArrayBuffer(file);
     }
 
-    async function excluirRegistro(id, nome) {
-        if (confirm(`Tem certeza de que deseja remover o cadastro de "${nome}"?`)) {
-            const { error } = await supabaseClient.from('pacientes').delete().eq('id', id);
-            if (!error) { carregar(); }
-            else { alert("Erro ao excluir: " + error.message); }
-        }
-    }
-
     function abrirModalNovaSaida() {
-        // Garantindo que ao abrir para cadastro novo os inputs estejam limpos
         document.getElementById('modalSaidaTitulo').innerText = "Agendar Renovação/Saída";
         document.getElementById('editSaidaId').value = "";
         document.getElementById('saidaLinks').value = "";
@@ -576,6 +674,7 @@
     function renderizar() {
         const termo = document.getElementById('searchInput').value.toLowerCase();
         const lista = document.getElementById('lista-registros');
+        if (!lista) return;
         
         let filtrados = registros.filter(r => r.hora === horaAtual && (r.nome || "").toLowerCase().includes(termo));
         filtrados.sort((a, b) => (a.nome || "").localeCompare(b.nome || "", 'pt', { sensitivity: 'base' }));
@@ -654,6 +753,7 @@
         const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
         const ultimoDiaMesAnterior = new Date(ano, mes, 0).getDate();
         const grade = document.getElementById('calGradeDias');
+        if (!grade) return;
         grade.innerHTML = '';
 
         for (let i = primeiroDiaMes; i > 0; i--) {
@@ -674,6 +774,9 @@
         }
     }
 
+    // ==========================================
+    // RENDERIZADOR DA LISTA DIÁRIA (CORRIGIDO)
+    // ==========================================
     function renderizarPacientesDoDia() {
         const dia = String(dataSelecionada.getDate()).padStart(2, '0');
         const mes = String(dataSelecionada.getMonth() + 1).padStart(2, '0');
@@ -683,6 +786,7 @@
         document.getElementById('dataSelecionadaTitulo').innerText = `${diasSemanaNomes[dataSelecionada.getDay()]}, ${dataSelecionada.getDate()} de ${mesesNomes[dataSelecionada.getMonth()]}`;
 
         const lista = document.getElementById('listaPacientesAgendados');
+        if (!lista) return;
         const agendadosFiltrados = saidas.filter(s => s.data === dataFormatadaIso);
         
         if (agendadosFiltrados.length === 0) {
@@ -690,84 +794,50 @@
             return;
         }
         
-        lista.innerHTML = agendadosFiltrados.map(s => `
-            <div class="card-saida-paciente">
-                <div class="card-saida-conteudo">
-                    <h4>👤 ${s.nome}</h4>
-                    <p><strong>Evento:</strong> Renovação de Receita / Saída</p>
-                    ${s.links ? `<a href="${s.links}" target="_blank" class="link-drive">📁 Ver Receita</a>` : ''}
+        lista.innerHTML = agendadosFiltrados.map(s => {
+            const nomeEscapado = (s.nome || "").replace(/'/g, "\\'");
+            // PROTEÇÃO ESSENCIAL: Transforma o ID UUID em string segura com aspas no HTML
+            const idString = String(s.id);
+            
+            return `
+                <div class="card-saida-paciente">
+                    <div class="card-saida-conteudo">
+                        <h4>👤 ${s.nome}</h4>
+                        <p><strong>Evento:</strong> Renovação de Receita / Saída</p>
+                        ${s.links ? `<a href="${s.links}" target="_blank" class="link-drive">📁 Ver Receita</a>` : ''}
+                    </div>
+                    <div class="actions-wrapper">
+                        <button class="btn-action btn-edit" onclick="window.prepararEdicaoSaida('${idString}')" title="Editar Agendamento">✏️</button>
+                        <button class="btn-action btn-delete" onclick="window.excluirSaida('${idString}', '${nomeEscapado}')" title="Excluir Agendamento">🗑️</button>
+                    </div>
                 </div>
-                <div class="actions-wrapper">
-                    <button class="btn-action btn-edit" onclick="prepararEdicaoSaida(${s.id})" title="Editar Agendamento">✏️</button>
-                    <button class="btn-action btn-delete" onclick="excluirSaida(${s.id}, '${s.nome}')" title="Excluir Agendamento">🗑️</button>
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     function abrir(id) { document.getElementById(id).style.display = 'flex'; }
-    function fechar(id) { document.getElementById(id).style.display = 'none'; }
+
+    function fechar(id) { 
+        document.getElementById(id).style.display = 'none'; 
+        if (id === 'modalNovaSaida') {
+            document.getElementById('editSaidaId').value = "";
+        }
+    }
+
     function filtrar(hora, btn) { horaAtual = hora; document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderizar(); }
     function abrirGoogle(med) { if(med && med !== "undefined") window.open('https://www.google.com/search?q=bula+'+med, '_blank'); }
 
-    // Abre o modal preenchido com as informações atuais para edição
-    function prepararEdicaoSaida(id) {
-        const item = saidas.find(s => s.id === id);
-        if (!item) return;
-
-        abrirModalNovaSaida(); // Esta função monta a estrutura limpa e abre o modal
-
-        // Agora mudamos os textos e aplicamos as variáveis do agendamento que será editado
-        document.getElementById('modalSaidaTitulo').innerText = "Editar Renovação/Saída";
-        document.getElementById('editSaidaId').value = item.id;
-        document.getElementById('saidaNomeSelect').value = item.nome;
-        document.getElementById('saidaLinks').value = item.links || "";
-        document.getElementById('saidaData').value = item.data;
-    }
-
-    // Gerencia a gravação das saídas (Inserção e Atualização)
-    async function salvarSaida() {
-        const id = document.getElementById('editSaidaId').value;
-        const nome = document.getElementById('saidaNomeSelect').value;
-        const links = document.getElementById('saidaLinks').value;
-        const data = document.getElementById('saidaData').value;
-        
-        if(!nome || nome === "Nenhum acolhido cadastrado" || !data) return alert("Preencha os dados!");
-        
-        const dados = { nome, links, data };
-
-        if (id) {
-            const { error } = await supabaseClient.from('Calendário').update(dados).eq('id', id);
-            if (!error) { 
-                fechar('modalNovaSaida'); 
-                await carregar();
-            } else { 
-                alert("Erro ao editar agendamento: " + error.message);
-            }
-        } else {
-            const { error } = await supabaseClient.from('Calendário').insert([dados]);
-            if (!error) { 
-                fechar('modalNovaSaida');
-                await carregar();
-            } else { 
-                alert("Erro: " + error.message);
-            }
+    async function excluirRegistro(id, nome) {
+        if (confirm(`Deseja realmente excluir o cadastro de ${nome}?`)) {
+            const { error } = await supabaseClient.from('pacientes').delete().eq('id', id);
+            if (!error) { carregar(); }
+            else { alert("Erro ao excluir: " + error.message); }
         }
     }
 
-    // Remove do Banco e atualiza a view
-    async function excluirSaida(id, nome) {
-        if (confirm(`Tem certeza de que deseja remover o agendamento de "${nome}"?`)) {
-            const { error } = await supabaseClient.from('Calendário').delete().eq('id', id);
-            if (!error) { 
-                await carregar();
-            } else { 
-                alert("Erro ao excluir agendamento: " + error.message);
-            }
-        }
-    }
-
-    carregar();
+    window.addEventListener('DOMContentLoaded', () => {
+        carregar();
+    });
 </script>
 </body>
 </html>
