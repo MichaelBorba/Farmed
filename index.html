@@ -70,7 +70,10 @@
             transition: transform 0.1s, box-shadow 0.1s;
             white-space: nowrap;
         }
-        .add-btn:active { transform: scale(0.97); box-shadow: var(--shadow-in); }
+        .add-btn:active {
+            transform: scale(0.97);
+            box-shadow: var(--shadow-in);
+        }
 
         .upload-label {
             background: #1e293b;
@@ -87,7 +90,11 @@
             transition: all 0.2s ease;
             box-shadow: var(--shadow-out);
         }
-        .upload-label:hover { border-color: var(--cor-azul); color: white; background: #151f32; }
+        .upload-label:hover {
+            border-color: var(--cor-azul);
+            color: white;
+            background: #151f32;
+        }
         
         .icon-grid { display: flex; gap: 20px; margin-bottom: 30px; }
         .icon-item { 
@@ -106,6 +113,10 @@
             transform: translateY(-4px);
             box-shadow: 0 12px 20px rgba(0,0,0,0.5), 0 0 10px rgba(0,156,217,0.2);
             border-color: rgba(0,156,217,0.3);
+        }
+        .icon-item:active {
+            transform: translateY(1px);
+            box-shadow: var(--shadow-in);
         }
         .icon-item span { display: block; font-weight: 600; font-size: 14px; margin-top: 8px; color: var(--texto-p); }
         
@@ -149,7 +160,7 @@
             box-shadow: var(--shadow-out);
             border-top: 1px solid rgba(255,255,255,0.05);
         }
-        .record-card strong { font-size: 18px; color: #fff; }
+        .record-card strong { font-size: 18px; color: #fff; letter-spacing: -0.3px; }
         .record-card small { color: var(--texto-s); font-size: 14px; display: inline-block; margin-top: 4px; }
         
         .actions-wrapper { display: flex; align-items: center; gap: 10px; }
@@ -166,6 +177,7 @@
             box-shadow: var(--shadow-out);
             transition: all 0.1s ease; 
         }
+        .btn-action:active { transform: scale(0.92); box-shadow: var(--shadow-in); }
         
         .btn-bula { background: #0f3652; color: #38bdf8; font-weight: 700; border: 1px solid rgba(56,189,248,0.2); }
         .btn-bula:hover { background: var(--cor-azul); color: white; }
@@ -190,7 +202,7 @@
             box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
             border: 1px solid var(--borda);
         }
-        .modal-content h2 { margin-bottom: 15px; font-weight: 700; font-size: 22px; }
+        .modal-content h2 { margin-bottom: 15px; font-weight: 700; font-size: 22px; letter-spacing: -0.5px; }
         .modal-content label { font-size: 12px; color: var(--texto-s); font-weight: 600; text-transform: uppercase; }
         .modal-content input, .modal-content select { 
             width: 100%;
@@ -201,7 +213,9 @@
             background: #151f32; 
             color: white;
             outline: none;
+            box-shadow: var(--shadow-in);
         }
+        .modal-content input:focus, .modal-content select:focus { border-color: var(--cor-azul); }
 
         .modal-grande { max-width: 950px; width: 95%; height: 85vh; display: flex; flex-direction: column; }
         .agenda-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid var(--borda); flex-shrink: 0; }
@@ -217,27 +231,38 @@
         .cal-dia { background: var(--card-bg); border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 14px; cursor: pointer; position: relative; font-weight: 500; color: #fff; box-shadow: var(--shadow-out); }
         .cal-dia:hover { background: #243147; }
         .cal-dia.outro-mes { color: #475569; cursor: default; background: none; box-shadow: none; }
+        .cal-dia.outro-mes:hover { background: none; }
         .cal-dia.selecionado { background: var(--cor-azul) !important; color: white !important; box-shadow: 0 0 12px var(--cor-azul); }
         .cal-dia .marcador { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; position: absolute; bottom: 4px; }
+        .cal-dia.selecionado .marcador { background: #fff; }
         
-        .card-paciente-link { background: var(--card-bg); padding: 14px 18px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; box-shadow: var(--shadow-out); font-weight: 600; color: var(--texto-p); display: flex; justify-content: space-between; align-items: center; }
-        .card-paciente-link:hover { background: #243147; }
-        .card-paciente-link.selecionado { background: var(--cor-azul); color: white; }
+        .card-paciente-link { background: var(--card-bg); padding: 14px 18px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; box-shadow: var(--shadow-out); font-weight: 600; color: var(--texto-p); transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; }
+        .card-paciente-link:hover { background: #243147; border-color: rgba(0,156,217,0.2); }
+        .card-paciente-link.selecionado { background: var(--cor-azul); color: white; box-shadow: 0 0 10px rgba(0,156,217,0.4); }
         
         .col-direita { flex: 1.2; background: #151f32; border-radius: 18px; padding: 15px; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-in); }
         .data-selecionada-titulo { font-size: 16px; color: var(--cor-azul); font-weight: bold; margin-bottom: 15px; text-align: center; border-bottom: 2px solid var(--borda); padding-bottom: 8px; flex-shrink: 0; }
         .container-scroll-pacientes { flex: 1; overflow-y: auto; padding-right: 5px; }
         
-        .drive-frame-container { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #0b0f19; border: 1px solid var(--borda); }
+        .drive-frame-container { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #0b0f19; border: 1px solid var(--borda); box-shadow: var(--shadow-in); }
         .drive-frame-container iframe { width: 100%; height: 100%; border: none; }
 
-        .card-saida-paciente { background: var(--card-bg); border-radius: 12px; padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-out); border-left: 5px solid #22c55e; display: flex; justify-content: space-between; align-items: center; }
+        .card-saida-paciente { background: var(--card-bg); border-radius: 12px; padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-out); border-left: 5px solid #22c55e; border-top: 1px solid rgba(255,255,255,0.04); display: flex; justify-content: space-between; align-items: center; }
         .card-saida-conteudo { flex: 1; }
         .card-saida-paciente h4 { color: #fff; margin-bottom: 5px; font-size: 15px; }
         .card-saida-paciente p { font-size: 13px; color: var(--texto-s); margin-bottom: 8px; }
-        .link-drive { display: inline-block; background: #0f3652; color: #38bdf8; text-decoration: none; font-size: 12px; padding: 6px 12px; border-radius: 8px; font-weight: bold; }
+        .link-drive { display: inline-block; background: #0f3652; color: #38bdf8; text-decoration: none; font-size: 12px; padding: 6px 12px; border-radius: 8px; font-weight: bold; border: 1px solid rgba(56,189,248,0.2); }
+        .link-drive:hover { background: var(--cor-azul); color: white; }
 
-        .btn-plus { background: var(--cor-azul); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-plus { background: var(--cor-azul); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-out); }
+        .btn-plus:active { transform: scale(0.92); }
+
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #6ee7b7; } 
+        input:checked + .slider:before { transform: translateX(24px); }
     </style>
 </head>
 <body>
@@ -296,8 +321,8 @@
         <label>Link ou ID da Pasta do Google Drive</label>
         <input type="text" id="inpDrive" placeholder="Cole o link ou ID da pasta do paciente">
         
-        <button onclick="salvar()" style="width:100%; padding:14px; background:linear-gradient(135deg, #00b4ff, var(--cor-azul)); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold; font-size:15px; margin-top:5px;">Salvar Alterações</button>
-        <button onclick="fechar('modalCadastro')" style="width:100%; padding:12px; margin-top:10px; border:none; background:#151f32; color:var(--texto-s); border-radius:12px; cursor:pointer;">Fechar</button>
+        <button onclick="salvar()" style="width:100%; padding:14px; background:linear-gradient(135deg, #00b4ff, var(--cor-azul)); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold; font-size:15px; box-shadow: var(--shadow-out); margin-top:5px;">Salvar Alterações</button>
+        <button onclick="fechar('modalCadastro')" style="width:100%; padding:12px; margin-top:10px; border:none; background:#151f32; color:var(--texto-s); border-radius:12px; cursor:pointer; font-weight:600;">Fechar</button>
     </div>
 </div>
 
@@ -371,7 +396,7 @@
         <label style="margin-top: 5px; display:block;">Data da Renovação/Saída:</label>
         <input type="date" id="saidaData">
         
-        <button style="background: linear-gradient(135deg, #00b4ff, var(--cor-azul)); color: white; border: none; width: 100%; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 15px;" onclick="salvarSaida()">Confirmar Agendamento</button>
+        <button style="background: linear-gradient(135deg, #00b4ff, var(--cor-azul)); color: white; border: none; width: 100%; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 15px; box-shadow: var(--shadow-out);" onclick="salvarSaida()">Confirmar Agendamento</button>
         <button onclick="fechar('modalNovaSaida')" style="width:100%; border:none; background:none; color:var(--texto-s); margin-top:10px; cursor:pointer; font-weight:600;">Voltar</button>
     </div>
 </div>
@@ -427,7 +452,7 @@
     }
 
     function prepararEdicao(id) {
-        const item = registros.find(r => String(r.id) === String(id));
+        const item = registros.find(r => r.id === id);
         if (!item) return;
         document.getElementById('modalTitulo').innerText = "Editar Cadastro";
         document.getElementById('editId').value = item.id;
@@ -492,37 +517,16 @@
                 return dataString;
             }
 
-            function padronizarHora(horaRaw) {
-                if (!horaRaw) return "07h";
-                let horaLimpa = String(horaRaw).trim().toLowerCase().replace('h', '');
-                if (horaLimpa.length === 1) horaLimpa = '0' + horaLimpa;
-                
-                const horariosPermitidos = ["07", "15", "19", "23"];
-                if (horariosPermitidos.includes(horaLimpa)) {
-                    return horaLimpa + "h";
-                }
-                
-                const num = parseInt(horaLimpa, 10);
-                if (num >= 0 && num < 11) return "07h";
-                if (num >= 11 && num < 17) return "15h";
-                if (num >= 17 && num < 21) return "19h";
-                return "23h";
-            }
-
             const arrayParaSalvar = planilhaJson.map(linha => {
-                const linkTratado = linha.links || linha['Links'] ? extrairIdDrive(String(linha.links || linha['Links'])) : "";
-                
+                const linkTratado = linha.links ? extrairIdDrive(String(linha.links)) : "";
+                const dataTratada = formatarDataParaSupabase(linha.data_acolhimento);
                 return {
-                    nome: linha.nome || linha['NOME'] ? String(linha.nome || linha['NOME']).trim() : "Sem Nome",
-                    cpf: linha.cpf || linha['CPF'] || linha['cpf'] ? String(linha.cpf || linha['CPF'] || linha['cpf']).trim() : "",
-                    medicamento: linha.medicamento || linha['MEDICAMENTO'] || linha['medicamento'] ? String(linha.medicamento || linha['MEDICAMENTO'] || linha['medicamento']).trim() : "",
+                    nome: linha.nome ? String(linha.nome).trim() : "Sem Nome",
+                    cpf: linha.cpf ? String(linha.cpf).trim() : "",
+                    medicamento: linha.medicamento ? String(linha.medicamento).trim() : "",
+                    data_acolhimento: dataTratada,
                     links: linkTratado,
-                    hora: padronizarHora(linha.hora || linha['HORA'] || linha['hora']),
-                    data_acolhimento: formatarDataParaSupabase(linha.data_acolhimento || linha['Data de Acolhimento']),
-                    data_prescricao: formatarDataParaSupabase(linha.data_prescricao || linha['Data da Prescrição']),
-                    ultima_retirada: formatarDataParaSupabase(linha.ultima_retirada || linha['Data da última retirada']),
-                    qtd_meses: linha.qtd_meses || linha['Qts. Meses'] ? String(linha.qtd_meses || linha['Qts. Meses']).trim() : "",
-                    dias_faltantes: linha.dias_faltantes || linha['Dias Faltantes'] ? String(linha.dias_faltantes || linha['Dias Faltantes']).trim() : ""
+                    hora: "07h" 
                 };
             });
 
@@ -533,7 +537,7 @@
                     event.target.value = ""; 
                     carregar();
                 } else {
-                    alert("Erro ao salvar no Supabase. Detalhes: " + error.message);
+                    alert("Erro ao importar lote para o Supabase: " + error.message);
                 }
             }
         };
@@ -549,6 +553,7 @@
     }
 
     function abrirModalNovaSaida() {
+        // Garantindo que ao abrir para cadastro novo os inputs estejam limpos
         document.getElementById('modalSaidaTitulo').innerText = "Agendar Renovação/Saída";
         document.getElementById('editSaidaId').value = "";
         document.getElementById('saidaLinks').value = "";
@@ -583,8 +588,8 @@
                 </div>
                 <div class="actions-wrapper">
                     <button class="btn-action btn-bula" onclick="abrirGoogle('${r.medicamento}')" title="Ver Bula">Bula</button>
-                    <button class="btn-action btn-edit" onclick="prepararEdicao('${r.id}')" title="Editar Informações">✏️</button>
-                    <button class="btn-action btn-delete" onclick="excluirRegistro('${r.id}', '${r.nome}')" title="Excluir do Sistema">🗑️</button>
+                    <button class="btn-action btn-edit" onclick="prepararEdicao(${r.id})" title="Editar Informações">✏️</button>
+                    <button class="btn-action btn-delete" onclick="excluirRegistro(${r.id}, '${r.nome}')" title="Excluir do Sistema">🗑️</button>
                 </div>
             </div>
         `).join('') || "<p style='text-align:center; color:#64748b; padding:20px;'>Nenhum acolhido registrado.</p>";
@@ -605,7 +610,7 @@
         }
 
         container.innerHTML = acolhidosOrdenados.map(p => `
-            <div class="card-paciente-link" id="rec-card-${p.id}" onclick="selecionarAcolhidoParaDrive('${p.id}', '${p.nome.replace(/'/g, "\\'")}')">
+            <div class="card-paciente-link" id="rec-card-${p.id}" onclick="selecionarAcolhidoParaDrive(${p.id}, '${p.nome.replace(/'/g, "\\'")}')">
                 <span>👤 ${p.nome}</span>
                 <span style="font-size: 11px; color: var(--cor-azul);">Ver Pasta ➔</span>
             </div>
@@ -617,7 +622,7 @@
         const cardSelecionado = document.getElementById(`rec-card-${id}`);
         if(cardSelecionado) cardSelecionado.classList.add('selecionado');
 
-        const item = registros.find(r => String(r.id) === String(id));
+        const item = registros.find(r => r.id === id);
         if(!item) return;
 
         document.getElementById('nomeAcolhidoTitulo').innerText = `Acolhido: ${item.nome}`;
@@ -693,8 +698,8 @@
                     ${s.links ? `<a href="${s.links}" target="_blank" class="link-drive">📁 Ver Receita</a>` : ''}
                 </div>
                 <div class="actions-wrapper">
-                    <button class="btn-action btn-edit" onclick="prepararEdicaoSaida('${s.id}')" title="Editar Agendamento">✏️</button>
-                    <button class="btn-action btn-delete" onclick="excluirSaida('${s.id}', '${s.nome}')" title="Excluir Agendamento">🗑️</button>
+                    <button class="btn-action btn-edit" onclick="prepararEdicaoSaida(${s.id})" title="Editar Agendamento">✏️</button>
+                    <button class="btn-action btn-delete" onclick="excluirSaida(${s.id}, '${s.nome}')" title="Excluir Agendamento">🗑️</button>
                 </div>
             </div>
         `).join('');
@@ -705,12 +710,14 @@
     function filtrar(hora, btn) { horaAtual = hora; document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderizar(); }
     function abrirGoogle(med) { if(med && med !== "undefined") window.open('https://www.google.com/search?q=bula+'+med, '_blank'); }
 
+    // Abre o modal preenchido com as informações atuais para edição
     function prepararEdicaoSaida(id) {
-        const item = saidas.find(s => String(s.id) === String(id));
+        const item = saidas.find(s => s.id === id);
         if (!item) return;
 
-        abrirModalNovaSaida(); 
+        abrirModalNovaSaida(); // Esta função monta a estrutura limpa e abre o modal
 
+        // Agora mudamos os textos e aplicamos as variáveis do agendamento que será editado
         document.getElementById('modalSaidaTitulo').innerText = "Editar Renovação/Saída";
         document.getElementById('editSaidaId').value = item.id;
         document.getElementById('saidaNomeSelect').value = item.nome;
@@ -718,6 +725,7 @@
         document.getElementById('saidaData').value = item.data;
     }
 
+    // Gerencia a gravação das saídas (Inserção e Atualização)
     async function salvarSaida() {
         const id = document.getElementById('editSaidaId').value;
         const nome = document.getElementById('saidaNomeSelect').value;
@@ -730,20 +738,32 @@
 
         if (id) {
             const { error } = await supabaseClient.from('Calendário').update(dados).eq('id', id);
-            if (!error) { fechar('modalNovaSaida'); await carregar(); } 
-            else { alert("Erro ao editar agendamento: " + error.message); }
+            if (!error) { 
+                fechar('modalNovaSaida'); 
+                await carregar();
+            } else { 
+                alert("Erro ao editar agendamento: " + error.message);
+            }
         } else {
             const { error } = await supabaseClient.from('Calendário').insert([dados]);
-            if (!error) { fechar('modalNovaSaida'); await carregar(); } 
-            else { alert("Erro: " + error.message); }
+            if (!error) { 
+                fechar('modalNovaSaida');
+                await carregar();
+            } else { 
+                alert("Erro: " + error.message);
+            }
         }
     }
 
+    // Remove do Banco e atualiza a view
     async function excluirSaida(id, nome) {
         if (confirm(`Tem certeza de que deseja remover o agendamento de "${nome}"?`)) {
             const { error } = await supabaseClient.from('Calendário').delete().eq('id', id);
-            if (!error) { await carregar(); } 
-            else { alert("Erro ao excluir agendamento: " + error.message); }
+            if (!error) { 
+                await carregar();
+            } else { 
+                alert("Erro ao excluir agendamento: " + error.message);
+            }
         }
     }
 
